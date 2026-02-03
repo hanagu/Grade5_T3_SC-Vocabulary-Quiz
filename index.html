@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Science Vocabulary Quiz</title>
+    <style>
+        /* 가장 기본적이고 깔끔한 폰트 설정 */
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 50px;
+            border-radius: 8px; /* 둥근 모서리 최소화 */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #000;
+        }
+
+        .status-bar {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 40px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        /* 문제 영역 디자인 */
+        .question-box {
+            text-align: left;
+            margin-bottom: 40px;
+            padding: 30px;
+            background-color: #fafafa;
+            border: 1px solid #eee;
+        }
+
+        .lang-row {
+            margin-bottom: 15px;
+            font-size: 1.4rem; /* 글자 크기 키움 */
+            line-height: 1.6;
+        }
+
+        .label {
+            display: inline-block;
+            width: 60px;
+            font-weight: bold;
+            color: #555;
+            font-size: 1rem;
+            vertical-align: middle;
+        }
+
+        .content {
+            font-weight: bold;
+            color: #000;
+        }
+
+        /* 입력창 디자인 */
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 2rem; /* 입력 글씨 아주 크게 */
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #333;
+            background-color: #fff;
+        }
+
+        /* 버튼 디자인 */
+        button {
+            background-color: #333;
+            color: #fff;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-top: 30px;
+            border-radius: 4px;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #000;
+        }
+
+        button.retry-btn {
+            background-color: #d9534f; /* 붉은 계열 */
+        }
+
+        /* 피드백 메시지 */
+        .feedback {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 40px;
+        }
+        .correct { color: #28a745; }
+        .wrong { color: #dc3545; }
+
+        /* 결과 테이블 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            font-size: 1.2rem;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 15px;
+            text-align: left;
+        }
+        th {
+            background-color: #eee;
+        }
+        .missed-word {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .hidden { display: none; }
+
+    </style>
+</head>
+<body>
+
+<div class="container" id="start-screen">
+    <h1>Science Vocabulary Quiz</h1>
+    <p style="font-size: 1.3rem; margin-top: 20px;">Type the English word for the given definition.</p>
+    <p style="font-size: 1.2rem; color:#666;">Total Words: <span id="total-count">0</span></p>
+    <button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<div class="container hidden" id="quiz-screen">
+    <div class="status-bar">
+        Question <span id="current-num" style="font-weight:bold; color:black;">1</span> / <span id="total-num">10</span>
+    </div>
+
+    <div class="question-box">
+        <div class="lang-row">
+            <span class="label">KR</span>
+            <span class="content" id="q-kr"></span>
+        </div>
+        <div class="lang-row">
+            <span class="label">CN</span>
+            <span class="content" id="q-cn"></span>
+        </div>
+        <div class="lang-row">
+            <span class="label">JP</span>
+            <span class="content" id="q-jp"></span>
+        </div>
+    </div>
+
+    <input type="text" id="user-input" placeholder="Type here" autocomplete="off">
+    
+    <div class="feedback" id="feedback-msg"></div>
+
+    <button id="action-btn" onclick="checkAnswer()">Submit</button>
+</div>
+
+<div class="container hidden" id="result-screen">
+    <h1>Quiz Completed</h1>
+    <div id="score-display" style="font-size: 2rem; font-weight: bold; margin: 30px 0;"></div>
+
+    <div id="retry-section" class="hidden">
+        <p style="font-size:1.3rem;">You missed some words.</p>
+        <button class="retry-btn" onclick="startRetry()">Retry Missed Words</button>
+    </div>
+
+    <div id="final-list-section" class="hidden">
+        <h3 style="color:#dc3545; margin-top:40px;">Review List</h3>
+        <table id="wrong-table">
+            <thead>
+                <tr>
+                    <th>English Word</th>
+                    <th>Meaning</th>
+                </tr>
+            </thead>
+            <tbody id="wrong-list-body"></tbody>
+        </table>
+        <button onclick="location.reload()" style="margin-top:40px; background-color:#555;">Restart All</button>
+    </div>
+</div>
+
+<script>
+    const allData = [
+        { en: "approximately", kr: "대략", cn: "大约 (dà yuē)", jp: "およそ (oyoso)" },
+        { en: "swirl", kr: "소용돌이치다", cn: "旋转 / 漩涡 (xuán zhuǎn)", jp: "渦を巻く (uzu o maku)" },
+        { en: "solar system", kr: "태양계", cn: "太阳系 (tài yáng xì)", jp: "太陽系 (taiyōkei)" },
+        { en: "fragments", kr: "파편, 조각", cn: "碎片 (suì piàn)", jp: "破片 (hahen)" },
+        { en: "consist of", kr: "~로 구성되다", cn: "由...组成 (yóu... zǔ chéng)", jp: "〜で構成される (de kōsei sareru)" },
+        { en: "dwarf planets", kr: "왜소행성", cn: "矮行星 (ǎi xíng xīng)", jp: "準惑星 (junwakusei)" },
+        { en: "gravity", kr: "중력", cn: "重力 (zhòng lì)", jp: "重力 (jūryoku)" },
+        { en: "component", kr: "구성 요소", cn: "成分 (chéng fèn)", jp: "構成要素 (kōsei yōso)" },
+        { en: "revolution", kr: "공전", cn: "公转 (gōng zhuǎn)", jp: "公転 (kōten)" },
+        { en: "distance", kr: "거리", cn: "距离 (jù lí)", jp: "距離 (kyori)" },
+        { en: "plot", kr: "표시하다", cn: "标绘 (biāo huì)", jp: "記入する (kinyū suru)" },
+        { en: "elliptical", kr: "타원의", cn: "椭圆的 (tuǒ yuán de)", jp: "楕円形の (daenkei no)" },
+        { en: "enormous", kr: "거대한", cn: "巨大的 (jù dà de)", jp: "巨大な (kyodai na)" },
+        { en: "light-year", kr: "광년", cn: "光年 (guāng nián)", jp: "光年 (kōnen)" },
+        { en: "constantly", kr: "끊임없이", cn: "不断地 (bù duàn de)", jp: "絶えず (taezu)" },
+        { en: "rotate", kr: "자전하다, 회전하다", cn: "自转 (zì zhuǎn)", jp: "回転する (kaiten suru)" },
+        { en: "simultaneously", kr: "동시에", cn: "同时 (tóng shí)", jp: "同時に (dōji ni)" },
+        { en: "astronomy", kr: "천문학", cn: "天文学 (tiān wén xué)", jp: "天文学 (tenmongaku)" },
+        { en: "astronomer", kr: "천문학자", cn: "天文学家 (tiān wén xué jiā)", jp: "天文学者 (tenmongakusha)" },
+        { en: "astronaut", kr: "우주비행사", cn: "宇航员 (yǔ háng yuán)", jp: "宇宙飛行士 (uchūhikōshi)" },
+        { en: "explore", kr: "탐험하다", cn: "探索 (tàn suǒ)", jp: "探検する (tanken suru)" },
+        { en: "gigantic", kr: "거대한 (G)", cn: "巨大的 (jù dà de)", jp: "巨大な (kyodai na)" },
+        { en: "atmosphere", kr: "대기", cn: "大气层 (dà qì céng)", jp: "大気 (taiki)" },
+        { en: "telescope", kr: "망원경", cn: "望远镜 (wàng yuǎn jìng)", jp: "望遠鏡 (bōenkyō)" },
+        { en: "launch", kr: "발사하다", cn: "发射 (fā shè)", jp: "打ち上げ (uchiage)" },
+        { en: "orbit", kr: "궤도 / 궤도를 돌다", cn: "轨道 (guǐ dào)", jp: "軌道 (kidō)" },
+        { en: "laboratory", kr: "실험실", cn: "实验室 (shí yàn shì)", jp: "実験室 (jikkenshitsu)" },
+        { en: "artificial", kr: "인공의", cn: "人造的 (rén zào de)", jp: "人工の (jinkō no)" },
+        { en: "satellite", kr: "위성 / 인공위성", cn: "卫星 (wèi xīng)", jp: "衛星 (eisei)" },
+        { en: "signal", kr: "신호", cn: "信号 (xìn hào)", jp: "信号 (shingō)" },
+        { en: "observatory", kr: "관측소, 천문대", cn: "天文台 (tiān wén tái)", jp: "天文台 (tenmondai)" },
+        { en: "celestial", kr: "천체의, 하늘의", cn: "天体的 (tiān tǐ de)", jp: "天体の (tentai no)" },
+        { en: "meteor", kr: "유성 (별똥별)", cn: "流星 (liú xīng)", jp: "流星 (ryūsei)" },
+        { en: "comet", kr: "혜성", cn: "彗星 (huì xīng)", jp: "彗星 (suisei)" },
+        { en: "asteroid", kr: "소행성", cn: "小行星 (xiǎo xíng xīng)", jp: "小惑星 (shōwakusei)" },
+        { en: "galaxy", kr: "은하계", cn: "星系 (xīng xì)", jp: "銀河 (ginga)" }
+    ];
+
+    let quizQueue = [];
+    let wrongQueue = [];
+    let finalWrongList = [];
+    let currentIndex = 0;
+    let isAnswerChecked = false;
+
+    // Elements
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    
+    const qKr = document.getElementById('q-kr');
+    const qCn = document.getElementById('q-cn');
+    const qJp = document.getElementById('q-jp');
+    const userInput = document.getElementById('user-input');
+    const feedbackMsg = document.getElementById('feedback-msg');
+    const actionBtn = document.getElementById('action-btn');
+
+    document.getElementById('total-count').innerText = allData.length;
+
+    function startQuiz() {
+        quizQueue = [...allData];
+        // 셔플 기능 (랜덤 순서)
+        quizQueue.sort(() => Math.random() - 0.5);
+        
+        wrongQueue = [];
+        finalWrongList = [];
+        startRound();
+    }
+
+    function startRound() {
+        startScreen.classList.add('hidden');
+        resultScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        
+        currentIndex = 0;
+        document.getElementById('total-num').innerText = quizQueue.length;
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const data = quizQueue[currentIndex];
+        isAnswerChecked = false;
+
+        document.getElementById('current-num').innerText = currentIndex + 1;
+        qKr.innerText = data.kr;
+        qCn.innerText = data.cn;
+        qJp.innerText = data.jp;
+        
+        userInput.value = '';
+        userInput.disabled = false;
+        userInput.focus();
+        
+        feedbackMsg.innerText = '';
+        feedbackMsg.className = 'feedback';
+        
+        actionBtn.innerText = "Submit";
+        actionBtn.style.backgroundColor = "#333";
+    }
+
+    function checkAnswer() {
+        if (isAnswerChecked) {
+            nextQuestion();
+            return;
+        }
+
+        const data = quizQueue[currentIndex];
+        const userVal = userInput.value.trim().toLowerCase();
+        const correctVal = data.en.toLowerCase();
+
+        if (userVal === correctVal) {
+            feedbackMsg.innerHTML = "CORRECT";
+            feedbackMsg.className = "feedback correct";
+        } else {
+            feedbackMsg.innerHTML = `WRONG. Answer: ${data.en}`;
+            feedbackMsg.className = "feedback wrong";
+            wrongQueue.push(data);
+            
+            // 영구 오답 노트에 추가
+            if (!finalWrongList.includes(data)) {
+                finalWrongList.push(data);
+            }
+        }
+
+        isAnswerChecked = true;
+        userInput.disabled = true;
+        actionBtn.innerText = "Next >>";
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex < quizQueue.length) {
+            loadQuestion();
+        } else {
+            finishRound();
+        }
+    }
+
+    function finishRound() {
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+
+        const total = quizQueue.length;
+        const correctCount = total - wrongQueue.length;
+        const scoreBox = document.getElementById('score-display');
+        
+        scoreBox.innerHTML = `Score: ${correctCount} / ${total}`;
+
+        const retrySection = document.getElementById('retry-section');
+        const finalListSection = document.getElementById('final-list-section');
+
+        // 오답이 있으면 재시도 버튼 활성화
+        if (wrongQueue.length > 0) {
+            retrySection.classList.remove('hidden');
+            finalListSection.classList.add('hidden');
+        } else {
+            retrySection.classList.add('hidden');
+            
+            // 이번 라운드는 다 맞았지만, 이전에 틀린 적이 있다면 최종 리스트 보여줌
+            if (finalWrongList.length > 0) {
+                finalListSection.classList.remove('hidden');
+                renderFinalTable();
+            } else {
+                scoreBox.innerHTML += "<br>PERFECT!";
+                finalListSection.classList.add('hidden');
+            }
+        }
+    }
+
+    function startRetry() {
+        quizQueue = [...wrongQueue];
+        wrongQueue = [];
+        startRound();
+    }
+
+    function renderFinalTable() {
+        const tbody = document.getElementById('wrong-list-body');
+        tbody.innerHTML = '';
+        const uniqueList = [...new Set(finalWrongList)];
+
+        uniqueList.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="missed-word">${item.en}</td>
+                <td>${item.kr}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // 엔터키 입력 지원
+    userInput.addEventListener("keyup", function(event) {
+        if (event.key === "Enter") {
+            checkAnswer();
+        }
+    });
+
+</script>
+
+</body>
+</html>
